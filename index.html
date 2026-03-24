@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Filovent — Avitaillement Live</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a1628;--blue:#1a56db;--blue-lt:#e8f0fe;
+  --teal:#0e9f6e;--teal-lt:#def7ec;
+  --amber:#d97706;--amber-lt:#fef3c7;
+  --red:#e02424;--red-lt:#fde8e8;
+  --gray:#6b7280;--gray-lt:#f3f4f6;--gray-bd:#e5e7eb;
+  --text:#111827;--text2:#374151;--text3:#6b7280;
+}
+body{font-family:'DM Sans',sans-serif;background:#f8fafc;color:var(--text);min-height:100vh}
+
+/* NAV */
+nav{background:var(--navy);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:54px;border-bottom:2px solid var(--blue);position:sticky;top:0;z-index:100}
+.nav-logo{display:flex;align-items:center;gap:9px}
+.nav-logo .anchor{width:26px;height:26px;background:var(--blue);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.nav-logo .anchor svg{width:14px;height:14px;fill:white}
+.nav-logo span{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:white}
+.nav-logo small{font-size:9px;color:#93c5fd;letter-spacing:1.5px;text-transform:uppercase;display:block}
+.nav-tabs{display:flex}
+.nav-tab{padding:0 14px;height:54px;display:flex;align-items:center;font-size:12px;color:#93c5fd;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;font-weight:500;user-select:none;white-space:nowrap}
+.nav-tab:hover{color:white}
+.nav-tab.active{color:white;border-bottom-color:var(--blue)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.badge-live{background:#065f46;color:#6ee7b7;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.btn-sync{background:#1e3a5f;color:#93c5fd;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;cursor:pointer;border:none;transition:all .2s}
+.btn-sync:hover{background:#2a4f7a}
+.sync-info{font-size:11px;color:#93c5fd;display:flex;align-items:center;gap:4px}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+
+/* MAIN */
+main{max-width:1500px;margin:0 auto;padding:1.5rem 2rem}
+.page{display:none}.page.active{display:block}
+
+/* CARD */
+.card{background:white;border:1px solid var(--gray-bd);border-radius:10px;padding:16px}
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-hd h2{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:var(--text)}
+.section-hd span{font-size:11px;color:var(--text3)}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:1.5rem}
+.kpi{background:white;border:1px solid var(--gray-bd);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.kpi.green::before{background:var(--teal)}.kpi.orange::before{background:var(--amber)}
+.kpi.red::before{background:var(--red)}.kpi.blue::before{background:var(--blue)}
+.kpi.gray::before{background:var(--gray)}.kpi.purple::before{background:#7c3aed}
+.kpi-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;font-weight:500;margin-bottom:4px}
+.kpi-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--text);line-height:1}
+.kpi-sub{font-size:10px;color:var(--text3);margin-top:3px}
+
+/* SOURCE TABS */
+.source-tabs{display:flex;background:white;border:1px solid var(--gray-bd);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.stab{padding:9px 18px;font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;border-right:1px solid var(--gray-bd);transition:all .15s;display:flex;align-items:center;gap:6px}
+.stab:last-child{border-right:none}
+.stab:hover{background:var(--gray-lt)}
+.stab.active{background:var(--navy);color:white}
+.stab .cnt{font-size:10px;padding:1px 5px;border-radius:8px;font-weight:600}
+.stab.active .cnt{background:rgba(255,255,255,.2);color:white}
+.stab:not(.active) .cnt{background:var(--gray-lt);color:var(--text3)}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.fbtn{padding:4px 12px;border-radius:20px;border:1px solid var(--gray-bd);background:white;font-size:11px;font-weight:500;cursor:pointer;color:var(--text3);transition:all .15s}
+.fbtn.active{background:var(--navy);color:white;border-color:var(--navy)}
+.fbtn:hover:not(.active){background:var(--gray-lt)}
+.search-inp{padding:6px 12px;border-radius:20px;border:1px solid var(--gray-bd);font-size:12px;width:240px;outline:none;font-family:'DM Sans',sans-serif}
+.search-inp:focus{border-color:var(--blue)}
+
+/* TABLE */
+.scrollable{overflow-x:auto}
+.scrollable::-webkit-scrollbar{height:4px}
+.scrollable::-webkit-scrollbar-thumb{background:var(--gray-bd);border-radius:2px}
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding:7px 9px;text-align:left;border-bottom:2px solid var(--gray-bd);font-weight:500;white-space:nowrap;background:#f9fafb}
+.data-table td{padding:7px 9px;border-bottom:1px solid var(--gray-bd);vertical-align:top;line-height:1.4}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:#f9fafb}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600;white-space:nowrap}
+.pill-yes{background:#def7ec;color:#03543f}
+.pill-no{background:#fde8e8;color:#9b1c1c}
+.pill-fr{background:#e0e7ff;color:#3730a3}
+.pill-en{background:#e0f2fe;color:#0369a1}
+.c-gr{background:#e0f2fe;color:#0369a1}
+.c-hr{background:#fef3c7;color:#92400e}
+.c-it{background:#fce7f3;color:#9d174d}
+.c-es{background:#fef9c3;color:#713f12}
+.c-fr{background:#e0e7ff;color:#3730a3}
+.c-ant{background:#d1fae5;color:#065f46}
+.c-tr{background:#fde8e8;color:#9b1c1c}
+.c-other{background:#f3f4f6;color:#374151}
+
+/* LOADING */
+.loading-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;color:var(--text3)}
+.spinner{width:26px;height:26px;border:3px solid var(--gray-bd);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{background:var(--red-lt);border:1px solid #fca5a5;border-radius:10px;padding:14px;color:#7f1d1d;font-size:12px;margin-bottom:12px;display:none}
+
+/* STATS */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.bar-row{margin-bottom:7px}
+.bar-label{display:flex;justify-content:space-between;margin-bottom:2px;font-size:11px}
+.bar-track{height:7px;background:var(--gray-lt);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .6s ease}
+
+/* ═══ TODO PAGE ═══ */
+.todo-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.todo-card{background:white;border:1px solid var(--gray-bd);border-radius:10px;overflow:hidden}
+.todo-card-hd{padding:12px 14px;border-bottom:1px solid var(--gray-bd);display:flex;align-items:center;justify-content:space-between}
+.todo-card-hd h3{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--text)}
+.todo-item{padding:10px 14px;border-bottom:1px solid var(--gray-bd);display:flex;align-items:flex-start;gap:10px}
+.todo-item:last-child{border-bottom:none}
+.todo-item:hover{background:#f9fafb}
+.todo-check{width:16px;height:16px;border-radius:4px;border:2px solid var(--gray-bd);flex-shrink:0;cursor:pointer;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.todo-check.done{background:var(--teal);border-color:var(--teal)}
+.todo-check.done::after{content:'✓';color:white;font-size:10px;font-weight:700}
+.todo-body{flex:1;min-width:0}
+.todo-title{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px}
+.todo-title.done{text-decoration:line-through;color:var(--text3)}
+.todo-sub{font-size:11px;color:var(--text3);line-height:1.4}
+.prio-badge{font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;flex-shrink:0;margin-top:2px}
+.p1{background:#fde8e8;color:#9b1c1c}
+.p2{background:#fef3c7;color:#92400e}
+.p3{background:#e0e7ff;color:#3730a3}
+
+/* ═══ RECHERCHE BASE ═══ */
+.base-search-wrap{background:white;border:1px solid var(--gray-bd);border-radius:10px;padding:16px;margin-bottom:16px}
+.base-search-input{width:100%;padding:10px 16px;border-radius:8px;border:1.5px solid var(--gray-bd);font-size:14px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .2s}
+.base-search-input:focus{border-color:var(--blue)}
+.base-result{margin-top:14px;display:none}
+.base-result-card{border-radius:8px;border:1px solid var(--gray-bd);overflow:hidden}
+.base-result-hd{padding:12px 14px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between}
+.base-result-hd h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:600}
+.base-solution{padding:12px 14px;border-bottom:1px solid var(--gray-bd)}
+.base-solution:last-child{border-bottom:none}
+.base-solution-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);margin-bottom:5px}
+.base-solution-content{font-size:13px;color:var(--text);line-height:1.5}
+.base-mail-block{background:var(--gray-lt);border-radius:8px;padding:12px 14px;margin-top:12px}
+.base-mail-block pre{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text2);white-space:pre-wrap;line-height:1.6}
+.copy-btn{font-size:11px;padding:3px 10px;border-radius:6px;border:1px solid var(--gray-bd);background:white;cursor:pointer;color:var(--text3);transition:all .15s;margin-top:8px;display:inline-block}
+.copy-btn:hover{background:var(--navy);color:white;border-color:var(--navy)}
+.no-result{padding:20px;text-align:center;color:var(--text3);font-size:13px}
+.link-cell{color:var(--blue);word-break:break-all;font-size:11px}
+#row-count{font-size:11px;color:var(--text3);margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="anchor"><svg viewBox="0 0 24 24"><path d="M12 2C7 2 3 6 3 11c0 5 9 13 9 13s9-8 9-13c0-5-4-9-9-9zm0 12a3 3 0 110-6 3 3 0 010 6z"/></svg></div>
+    <div><span>Filovent</span><small>Avitaillement — Live</small></div>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('reponses')">Réponses</div>
+    <div class="nav-tab" onclick="showPage('base')">🔍 Recherche base</div>
+    <div class="nav-tab" onclick="showPage('todo')">📋 Todo partenaires</div>
+    <div class="nav-tab" onclick="showPage('stats')">Statistiques</div>
+  </div>
+  <div class="nav-right">
+    <div class="sync-info"><div class="sync-dot"></div><span id="sync-label">Chargement…</span></div>
+    <button class="btn-sync" onclick="loadAll()">↻ Sync</button>
+    <div class="badge-live">Google Sheets Live</div>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════
+     PAGE 1 — RÉPONSES
+═══════════════════════════════════ -->
+<div id="page-reponses" class="page active">
+
+  <div id="error-box" class="error-box">
+    ⚠️ <strong>Erreur de connexion.</strong> Vérifie que le Sheet est partagé en lecture publique.<br>
+    <span id="error-detail" style="font-size:11px;opacity:.7"></span>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi blue"><div class="kpi-label">Total réponses</div><div class="kpi-val" id="k-total">—</div><div class="kpi-sub">EN + FR</div></div>
+    <div class="kpi green"><div class="kpi-label">Service OUI</div><div class="kpi-val" id="k-yes">—</div><div class="kpi-sub">Provisioning dispo</div></div>
+    <div class="kpi red"><div class="kpi-label">Service NON</div><div class="kpi-val" id="k-no">—</div><div class="kpi-sub">Pas de service</div></div>
+    <div class="kpi orange"><div class="kpi-label">Formulaire EN</div><div class="kpi-val" id="k-en">—</div><div class="kpi-sub">Réponses anglais</div></div>
+    <div class="kpi purple"><div class="kpi-label">Formulaire FR</div><div class="kpi-val" id="k-fr">—</div><div class="kpi-sub">Réponses français</div></div>
+    <div class="kpi gray"><div class="kpi-label">Pays distincts</div><div class="kpi-val" id="k-ct">—</div><div class="kpi-sub">Pays couverts</div></div>
+  </div>
+
+  <div class="source-tabs">
+    <div class="stab active" onclick="setSource('all',this)">Tous <span class="cnt" id="cnt-all">—</span></div>
+    <div class="stab" onclick="setSource('en',this)">Formulaire EN <span class="cnt" id="cnt-en">—</span></div>
+    <div class="stab" onclick="setSource('fr',this)">Formulaire FR <span class="cnt" id="cnt-fr">—</span></div>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" id="search-input" class="search-inp" placeholder="🔍 Rechercher loueur, base, pays…" oninput="applyFilters()">
+    <div style="width:1px;height:20px;background:var(--gray-bd)"></div>
+    <div class="fbtn active" onclick="setSvc('all',this)">Tous</div>
+    <div class="fbtn" onclick="setSvc('yes',this)">Service OUI</div>
+    <div class="fbtn" onclick="setSvc('no',this)">Service NON</div>
+    <div style="width:1px;height:20px;background:var(--gray-bd)"></div>
+    <div id="country-btns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  </div>
+
+  <div id="row-count"></div>
+
+  <div style="background:white;border:1px solid var(--gray-bd);border-radius:10px;padding:0">
+    <div class="scrollable">
+      <div id="table-wrap">
+        <div class="loading-state"><div class="spinner"></div><div>Connexion à Google Sheets…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE 2 — RECHERCHE BASE
+═══════════════════════════════════ -->
+<div id="page-base" class="page">
+  <div class="section-hd" style="margin-bottom:14px">
+    <h2>Recherche par base de départ</h2>
+    <span>Tapez une marina ou une ville pour voir la solution d'avitaillement</span>
+  </div>
+
+  <div class="base-search-wrap">
+    <input type="text" id="base-search" class="base-search-input"
+      placeholder="Ex : Alimos, Split, Palma, Ajaccio, Le Marin…"
+      oninput="searchBase(this.value)">
+
+    <div id="base-result" class="base-result">
+      <!-- résultat injecté ici -->
+    </div>
+  </div>
+
+  <!-- Tableau de toutes les bases connues -->
+  <div class="card" style="padding:0">
+    <div style="padding:12px 14px;border-bottom:1px solid var(--gray-bd);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-family:'Syne',sans-serif;font-size:14px;font-weight:600">Toutes les bases connues</span>
+      <span style="font-size:11px;color:var(--text3)">Cliquer sur une base pour voir le détail</span>
+    </div>
+    <div class="scrollable">
+      <table class="data-table" id="all-bases-table">
+        <thead><tr>
+          <th>Base / Marina</th><th>Pays</th><th>Partenaire Filovent</th>
+          <th>Lien client</th><th>Délai</th><th>Statut</th>
+        </tr></thead>
+        <tbody id="all-bases-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE 3 — TODO PARTENAIRES
+═══════════════════════════════════ -->
+<div id="page-todo" class="page">
+  <div class="section-hd" style="margin-bottom:16px">
+    <h2>Todo — Partenaires à contacter</h2>
+    <span id="todo-progress" style="font-size:12px;color:var(--text3)"></span>
+  </div>
+
+  <div class="todo-grid">
+
+    <!-- P1 URGENT -->
+    <div class="todo-card">
+      <div class="todo-card-hd">
+        <h3>🔴 P1 — Urgent (avant saison)</h3>
+        <span class="prio-badge p1">Avril 2026</span>
+      </div>
+      <div id="todo-p1"></div>
+    </div>
+
+    <!-- P2 IMPORTANT -->
+    <div class="todo-card">
+      <div class="todo-card-hd">
+        <h3>🟡 P2 — Important</h3>
+        <span class="prio-badge p2">Mai–Juin 2026</span>
+      </div>
+      <div id="todo-p2"></div>
+    </div>
+
+    <!-- ZONES NON COUVERTES -->
+    <div class="todo-card">
+      <div class="todo-card-hd">
+        <h3>📍 Zones non couvertes</h3>
+        <span style="font-size:11px;color:var(--text3)">Aucun partenaire actif</span>
+      </div>
+      <div id="todo-zones"></div>
+    </div>
+
+    <!-- P3 À PLANIFIER -->
+    <div class="todo-card">
+      <div class="todo-card-hd">
+        <h3>🔵 P3 — À planifier</h3>
+        <span class="prio-badge p3">Dans la saison</span>
+      </div>
+      <div id="todo-p3"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE 4 — STATISTIQUES
+═══════════════════════════════════ -->
+<div id="page-stats" class="page">
+  <div id="stats-loading" class="loading-state"><div class="spinner"></div><div>Calcul…</div></div>
+  <div id="stats-content" style="display:none">
+    <div class="two-col">
+      <div class="card"><div class="section-hd"><h2>Réponses par pays</h2></div><div id="chart-ct"></div></div>
+      <div class="card"><div class="section-hd"><h2>OUI vs NON par pays</h2></div><div id="chart-yn"></div></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><div class="section-hd"><h2>Mode d'organisation</h2></div><div id="chart-org"></div></div>
+      <div class="card"><div class="section-hd"><h2>EN vs FR par pays</h2></div><div id="chart-lang"></div></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ══════════════════════════════════
+// CONFIG
+// ══════════════════════════════════
+const SHEET_ID = '1v5TmH_vgtXY-K32qQXBUB7FRO3VNiziN2SdiiPMf1HA';
+const API_KEY  = 'AIzaSyD9s-CapFnn9PxZ0ZzAKAdKrs7jHn04N-A';
+const TAB_EN   = 'Réponses au formulaire 2';
+const TAB_FR   = 'Réponses au formulaire 1';
+const C = {date:0,company:1,base:2,service:3,org:4,link:5,deadline:6,costs:7,country:8};
+
+// ══════════════════════════════════
+// PARTENAIRES FILOVENT ACTIFS
+// ══════════════════════════════════
+const PARTNERS = {
+  'Balaskas': {
+    zones: ['alimos','agios kosmas','athens marina','flisvos','marina zeas','marina amfitheas','marina elefsinas','nea peramos','delta marina','glyfada','marina vouliagmenis','marina varkizas','marina perama','olympic marine','lavrion'],
+    country: 'Grèce',
+    link: 'https://balaskas.shop/en/?ref=filovent',
+    deadline: '72h avant',
+    process: 'Envoyer ce lien au client : https://balaskas.shop/en/?ref=filovent\nLe client doit indiquer : heure d\'embarquement + nom exact du bateau + nom du loueur.',
+    mail: null
+  },
+  'Jam Yacht Supply': {
+    zones: ['split','trogir','dubrovnik','sibenik','biograd','zadar','rogoznica','kastela','pula','makarska','brac','hvar','korcula','vis','aci'],
+    country: 'Croatie',
+    link: 'https://www.jamyachtsupply.com/?af=Filovent',
+    deadline: '48h avant',
+    process: 'Envoyer ce lien au client : https://www.jamyachtsupply.com/?af=Filovent\nLe client doit indiquer : heure d\'embarquement + nom exact du bateau + nom du loueur.',
+    mail: null
+  },
+  'GustoCambusa': {
+    zones: ['olbia','golfo aranci','porto rotondo','cugnana','punta nuraghe','punta asfodeli','cala dei sardi','portisco','poltu quatu','cannigione','porto cervo','sardaigne','sardinia'],
+    country: 'Italie (Sardaigne)',
+    link: 'https://www.gustocambusa.com/?ref=LTVMDHVAGTTI7BFGVVNIFXL4K',
+    deadline: 'Min. 48h (idéalement début de semaine)',
+    process: 'Envoyer ce lien au client : https://www.gustocambusa.com/?ref=LTVMDHVAGTTI7BFGVVNIFXL4K\nLe client doit indiquer "Filovent" dans la case Broker + heure embarquement + nom bateau + nom loueur.',
+    mail: null
+  },
+  'Appromarine': {
+    zones: ['guadeloupe','bas du fort','pointe-à-pitre'],
+    country: 'Antilles (Guadeloupe)',
+    link: 'https://www.appromarineguadeloupe.com/',
+    deadline: '8 jours avant le départ',
+    process: 'Le client complète le fichier Excel d\'avitaillement.\nContact : Carolina Mezence — appromarine@orange.fr — +33 6 95 68 35 57',
+    mail: null
+  },
+  'Zagaya': {
+    zones: ['le marin','martinique'],
+    country: 'Antilles (Martinique)',
+    link: 'https://appro-zagaya.fr/fr/',
+    deadline: '48h avant',
+    process: 'Envoyer ce lien au client : https://appro-zagaya.fr/fr/\nOu Paradise Foods : https://paradisefoods.com/fr/',
+    mail: null
+  },
+  'Spar Ajaccio': {
+    zones: ['ajaccio','port charles ornano','corse'],
+    country: 'Corse',
+    link: 'spar.diamant2@orange.fr',
+    deadline: 'Variable',
+    process: 'Envoyer le fichier Excel d\'avitaillement au client.\nRenvoyer le Excel complété au gérant : Cédric Marras — spar.diamant2@orange.fr\n⚠️ Aucune commission Filovent avec ce partenaire.',
+    mail: null
+  }
+};
+
+// ══════════════════════════════════
+// BASES CONNUES (pour recherche)
+// ══════════════════════════════════
+const KNOWN_BASES = [
+  // Grèce — Athènes (Balaskas)
+  {name:'Alimos Marina',country:'Grèce',partner:'Balaskas',link:'https://balaskas.shop/en/?ref=filovent',deadline:'72h',status:'ok'},
+  {name:'Agios Kosmas Marina',country:'Grèce',partner:'Balaskas',link:'https://balaskas.shop/en/?ref=filovent',deadline:'72h',status:'ok'},
+  {name:'Marina Zeas (Pirée)',country:'Grèce',partner:'Balaskas',link:'https://balaskas.shop/en/?ref=filovent',deadline:'72h',status:'ok'},
+  {name:'Flisvos Marina',country:'Grèce',partner:'Balaskas',link:'https://balaskas.shop/en/?ref=filovent',deadline:'72h',status:'ok'},
+  {name:'Olympic Marine Lavrio',country:'Grèce',partner:'Balaskas',link:'https://balaskas.shop/en/?ref=filovent',deadline:'72h',status:'ok'},
+  {name:'Lavrion Port',country:'Grèce',partner:'Balaskas',link:'https://balaskas.shop/en/?ref=filovent',deadline:'72h',status:'ok'},
+  {name:'Nea Peramos',country:'Grèce',partner:'Balaskas',link:'https://balaskas.shop/en/?ref=filovent',deadline:'72h',status:'ok'},
+  {name:'Glyfada Marina',country:'Grèce',partner:'Balaskas',link:'https://balaskas.shop/en/?ref=filovent',deadline:'72h',status:'ok'},
+  // Grèce — Îles (à contractualiser)
+  {name:'Lefkas Marina',country:'Grèce',partner:'Yachtness (à signer)',link:'https://store.yachtness.com',deadline:'Variable',status:'partial'},
+  {name:'Corfou / Gouvia Marina',country:'Grèce',partner:'Marina Gouvia Market (à signer)',link:'https://marinagouviamarket.gr',deadline:'Variable',status:'partial'},
+  {name:'Kos Marina',country:'Grèce',partner:'Istion (pas affilié)',link:'CHARTER@ISTION.COM',deadline:'72h',status:'partial'},
+  {name:'Rhodes Marina',country:'Grèce',partner:'Istion (pas affilié)',link:'CHARTER@ISTION.COM',deadline:'72h',status:'partial'},
+  {name:'Volos',country:'Grèce',partner:'AB Supermarkets (à affilier)',link:'https://www.ab.gr',deadline:'24h',status:'partial'},
+  {name:'Mykonos',country:'Grèce',partner:'Aucun',link:'—',deadline:'—',status:'nok'},
+  {name:'Preveza',country:'Grèce',partner:'Yachtness (à signer)',link:'https://store.yachtness.com',deadline:'Variable',status:'partial'},
+  // Croatie (Jam Supply)
+  {name:'Split (ACI, Kaštela)',country:'Croatie',partner:'Jam Yacht Supply',link:'https://www.jamyachtsupply.com/?af=Filovent',deadline:'48h',status:'ok'},
+  {name:'Trogir (ACI, Baotic)',country:'Croatie',partner:'Jam Yacht Supply',link:'https://www.jamyachtsupply.com/?af=Filovent',deadline:'48h',status:'ok'},
+  {name:'Dubrovnik (ACI Komolac)',country:'Croatie',partner:'Jam Yacht Supply',link:'https://www.jamyachtsupply.com/?af=Filovent',deadline:'48h',status:'ok'},
+  {name:'Šibenik / D-Marina',country:'Croatie',partner:'Jam Yacht Supply',link:'https://www.jamyachtsupply.com/?af=Filovent',deadline:'48h',status:'ok'},
+  {name:'Biograd / Marina Kornati',country:'Croatie',partner:'Jam Yacht Supply',link:'https://www.jamyachtsupply.com/?af=Filovent',deadline:'48h',status:'ok'},
+  {name:'Zadar',country:'Croatie',partner:'Jam Yacht Supply',link:'https://www.jamyachtsupply.com/?af=Filovent',deadline:'48h',status:'ok'},
+  // Italie
+  {name:'Sardaigne (Portisco, Cannigione, Porto Cervo…)',country:'Italie',partner:'GustoCambusa',link:'https://www.gustocambusa.com/?ref=LTVMDHVAGTTI7BFGVVNIFXL4K',deadline:'48h',status:'ok'},
+  {name:'Olbia (Moys, Isola Bianca)',country:'Italie',partner:'GustoCambusa',link:'https://www.gustocambusa.com/?ref=LTVMDHVAGTTI7BFGVVNIFXL4K',deadline:'48h',status:'ok'},
+  {name:'Palermo',country:'Italie',partner:'Aucun',link:'—',deadline:'—',status:'nok'},
+  {name:'Trapani',country:'Italie',partner:'Aucun',link:'—',deadline:'—',status:'nok'},
+  {name:'Milazzo',country:'Italie',partner:'Aucun',link:'—',deadline:'—',status:'nok'},
+  {name:'Capo d\'Orlando',country:'Italie',partner:'DESPAR Marina (à confirmer)',link:'—',deadline:'>7j',status:'partial'},
+  // Espagne
+  {name:'Ibiza / Talamanca',country:'Espagne',partner:'Tuhiper (à signer)',link:'https://tuhiper.com',deadline:'72h',status:'partial'},
+  {name:'Mallorca / Palma',country:'Espagne',partner:'Tuhiper / Galley Order (à signer)',link:'—',deadline:'—',status:'nok'},
+  {name:'Formentera',country:'Espagne',partner:'Tuhiper (à signer)',link:'https://tuhiper.com',deadline:'72h',status:'partial'},
+  {name:'Minorque',country:'Espagne',partner:'Aucun',link:'—',deadline:'—',status:'nok'},
+  {name:'Valencia',country:'Espagne',partner:'Setsail World',link:'info@setsail.world',deadline:'72h',status:'partial'},
+  {name:'Vigo / Baiona',country:'Espagne',partner:'Eroski Drive',link:'https://supermercado.eroski.es/en/',deadline:'48h',status:'partial'},
+  // France
+  {name:'Marseille',country:'France Méd.',partner:'Houra.fr / Carrefour Drive',link:'https://www.houra.fr',deadline:'24h',status:'partial'},
+  {name:'Toulon',country:'France Méd.',partner:'Carrefour Drive',link:'https://www.carrefour.fr',deadline:'24h',status:'partial'},
+  {name:'Bandol',country:'France Méd.',partner:'Carrefour Market Bandol',link:'https://www.carrefour.fr/magasin/market-bandol',deadline:'48h',status:'partial'},
+  {name:'Port Grimaud / St-Tropez',country:'France Méd.',partner:'Auchan Drive Gassin',link:'https://www.auchan.fr',deadline:'48h',status:'partial'},
+  {name:'Antibes',country:'France Méd.',partner:'LB Yachting (interne)',link:'location@lb-yachting.com',deadline:'72h',status:'partial'},
+  {name:'Crouesty / Arzon',country:'France Atl.',partner:'Intermarché Drive',link:'—',deadline:'48h',status:'partial'},
+  {name:'La Rochelle',country:'France Atl.',partner:'Aucun',link:'—',deadline:'—',status:'nok'},
+  // Antilles
+  {name:'Guadeloupe — Bas du Fort',country:'Antilles',partner:'Appromarine',link:'https://www.appromarineguadeloupe.com/',deadline:'8 jours',status:'ok'},
+  {name:'Martinique — Le Marin',country:'Antilles',partner:'Zagaya',link:'https://appro-zagaya.fr/fr/',deadline:'48h',status:'ok'},
+  {name:'Saint Martin',country:'Antilles',partner:'Aucun',link:'—',deadline:'—',status:'nok'},
+  // Corse
+  {name:'Ajaccio / Port Charles Ornano',country:'Corse',partner:'Spar Ajaccio',link:'spar.diamant2@orange.fr',deadline:'Variable',status:'ok'},
+  {name:'Calvi',country:'Corse',partner:'Auchan Drive',link:'https://www.auchan.fr',deadline:'24h',status:'partial'},
+  {name:'Porto-Vecchio',country:'Corse',partner:'Super U',link:'—',deadline:'Variable',status:'partial'},
+];
+
+// ══════════════════════════════════
+// TODO DATA
+// ══════════════════════════════════
+const TODO_P1 = [
+  {id:'t1',title:'Contractualiser Yachtness',sub:'Lien affilié ?tracking=filovent — Lefkas, Corfou, Rhodes, Kos, Mykonos, Paros',contact:'hey@yachtness.com',done:false},
+  {id:'t2',title:'Contacter Marina Gouvia Market',sub:'Solution directe pour Corfou — marinagouviamarket.gr',contact:'info@marinagouviamarket.gr',done:false},
+  {id:'t3',title:'Signer partenariat Tuhiper',sub:'Toutes les Baléares — Mallorca, Ibiza, Formentera, Minorque',contact:'mallorca@tuhiper.com',done:false},
+  {id:'t4',title:'Extension GustoCambusa → Sicile',sub:'Palermo, Portorosa, Trapani, Milazzo — 4 bases sans solution',contact:'info@gustocambusa.com',done:false},
+  {id:'t5',title:'Sourcer partenaire Saint Martin',sub:'Seule base Antilles sans solution — fort potentiel',contact:'À identifier',done:false},
+];
+const TODO_P2 = [
+  {id:'t6',title:'Affilier AB Supermarkets Greece',sub:'Volos, Skiathos, Kalamata — www.ab.gr déjà utilisé',contact:'dpo@aholddelhaize.com',done:false},
+  {id:'t7',title:'Formaliser RTW BVI + Relish',sub:'Déjà dans la FAQ, besoin de liens affiliés officiels',contact:'www.rtwbvi.com',done:false},
+  {id:'t8',title:'Galley Order (Baléares premium)',sub:'Alternative Tuhiper — livraison 3h réfrigérée dans toutes les Baléares',contact:'info@galleyorder.com',done:false},
+  {id:'t9',title:'Standardiser Carrefour Drive France Méd.',sub:'Bandol, Toulon, Marseille — formaliser le process par base',contact:'—',done:false},
+  {id:'t10',title:'Couvrir La Rochelle + Brest',sub:'France Atlantique sans solution — Drive Leclerc/Carrefour à valider',contact:'—',done:false},
+];
+const TODO_P3 = [
+  {id:'t11',title:'Sourcer Barcelone / Alicante',sub:'Péninsule ibérique non couverte hors Vigo/Baiona',contact:'Sabor Provisions BCN',done:false},
+  {id:'t12',title:'Renégocier commission Spar Corse',sub:'Fonctionne bien mais 0 commission Filovent',contact:'spar.diamant2@orange.fr — Cédric Marras',done:false},
+  {id:'t13',title:'Qualifier Azorean Dream (Açores)',sub:'Nouveau loueur mars 2026 — azoreandream@gmail.com',contact:'azoreandream@gmail.com',done:false},
+];
+const TODO_ZONES = [
+  {zone:'Sicile (Palermo, Trapani, Milazzo)', note:'Aucun partenaire — GustoCambusa en cours d\'extension'},
+  {zone:'Baléares (Mallorca, Minorque)', note:'En attente signature Tuhiper'},
+  {zone:'Grèce — Îles (Mykonos, Skiathos…)', note:'En attente signature Yachtness'},
+  {zone:'Saint Martin (Antilles)', note:'Aucun partenaire identifié'},
+  {zone:'La Rochelle / Brest (France Atl.)', note:'Drives disponibles mais non formalisés'},
+  {zone:'Espagne Péninsule (Barcelone, Alicante)', note:'Aucune solution documentée'},
+];
+
+// État todo
+let todoState = {};
+TODO_P1.concat(TODO_P2, TODO_P3).forEach(t => todoState[t.id] = t.done);
+
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+let rowsEN=[], rowsFR=[];
+let activeSource='all', activeSvc='all', activeCountry='all';
+
+// ══════════════════════════════════
+// HELPERS
+// ══════════════════════════════════
+function normCountry(raw) {
+  const s=(raw||'').trim();
+  if(!s) return 'Non renseigné';
+  const m={'Greece':'Grèce','GREECE':'Grèce','Croatia':'Croatie','CROATIA':'Croatie',
+    'Italia':'Italie','ITALIA':'Italie','Italy':'Italie','Spain':'Espagne','SPAIN':'Espagne',
+    'France Méditerranée':'France Méd.','France Atlantique':'France Atl.',
+    'France Manche':'France Manche','Antilles':'Antilles','Corse':'Corse',
+    'The Azores':'Açores','Azores':'Açores','Turquie':'Turquie','Turkey':'Turquie'};
+  return m[s]||s;
+}
+function isYes(r,lang){
+  const s=(r[C.service]||'').toUpperCase().trim();
+  return lang==='fr'?s==='OUI':(s==='YES');
+}
+function ccClass(c){
+  const s=(c||'').toLowerCase();
+  if(s.includes('grèce')||s.includes('greec')) return 'c-gr';
+  if(s.includes('croat')) return 'c-hr';
+  if(s.includes('ital')) return 'c-it';
+  if(s.includes('espagne')||s.includes('spain')) return 'c-es';
+  if(s.includes('france')||s.includes('corse')) return 'c-fr';
+  if(s.includes('antilles')||s.includes('bvi')||s.includes('caraï')) return 'c-ant';
+  if(s.includes('turquie')||s.includes('turkey')) return 'c-tr';
+  return 'c-other';
+}
+function statusPill(s){
+  if(s==='ok') return '<span class="pill pill-yes">Couvert</span>';
+  if(s==='partial') return '<span class="pill" style="background:#fef3c7;color:#92400e">Partiel</span>';
+  return '<span class="pill pill-no">Non couvert</span>';
+}
+
+// ══════════════════════════════════
+// FETCH
+// ══════════════════════════════════
+async function fetchSheet(tab){
+  const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(tab)}?key=${API_KEY}`;
+  const r=await fetch(url);
+  if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'HTTP '+r.status);}
+  const d=await r.json();
+  return (d.values||[]).slice(1).filter(row=>row&&row.length>1&&(row[C.company]||'').trim());
+}
+
+async function loadAll(){
+  const btn=document.querySelector('.btn-sync');
+  btn.textContent='↻ Sync…';
+  document.getElementById('error-box').style.display='none';
+  try{
+    const [en,fr]=await Promise.all([fetchSheet(TAB_EN),fetchSheet(TAB_FR)]);
+    rowsEN=en.map(r=>{r._lang='en';return r;});
+    rowsFR=fr.map(r=>{r._lang='fr';return r;});
+    updateKPIs(); buildCountryFilters(); applyFilters(); buildStats(); renderAllBases();
+    const t=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('sync-label').textContent='Sync '+t;
+    btn.textContent='↻ Sync';
+  }catch(e){
+    document.getElementById('error-box').style.display='block';
+    document.getElementById('error-detail').textContent=e.message;
+    btn.textContent='↻ Erreur';
+  }
+}
+
+// ══════════════════════════════════
+// KPIs
+// ══════════════════════════════════
+function updateKPIs(){
+  const all=[...rowsEN,...rowsFR];
+  const yes=all.filter(r=>isYes(r,r._lang)).length;
+  const ct=new Set(all.map(r=>normCountry(r[C.country])).filter(c=>c!=='Non renseigné')).size;
+  document.getElementById('k-total').textContent=all.length;
+  document.getElementById('k-yes').textContent=yes;
+  document.getElementById('k-no').textContent=all.length-yes;
+  document.getElementById('k-en').textContent=rowsEN.length;
+  document.getElementById('k-fr').textContent=rowsFR.length;
+  document.getElementById('k-ct').textContent=ct;
+  document.getElementById('cnt-all').textContent=all.length;
+  document.getElementById('cnt-en').textContent=rowsEN.length;
+  document.getElementById('cnt-fr').textContent=rowsFR.length;
+}
+
+// ══════════════════════════════════
+// FILTRES & TABLE
+// ══════════════════════════════════
+function getRows(){
+  if(activeSource==='en') return rowsEN;
+  if(activeSource==='fr') return rowsFR;
+  return [...rowsEN,...rowsFR];
+}
+function buildCountryFilters(){
+  const counts={};
+  getRows().forEach(r=>{const c=normCountry(r[C.country])||'Non renseigné';counts[c]=(counts[c]||0)+1;});
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('country-btns').innerHTML=sorted.map(([c,n])=>
+    `<div class="fbtn" onclick="setCtry('${c.replace(/'/g,"\\'")}',this)">${c} <span style="opacity:.6;font-size:10px">${n}</span></div>`
+  ).join('');
+}
+function applyFilters(){
+  const srch=(document.getElementById('search-input')?.value||'').toLowerCase().trim();
+  let rows=getRows().filter(r=>{
+    if(activeSvc==='yes'&&!isYes(r,r._lang)) return false;
+    if(activeSvc==='no'&&isYes(r,r._lang)) return false;
+    if(activeCountry!=='all'&&normCountry(r[C.country])!==activeCountry) return false;
+    if(srch){const h=[r[C.company],r[C.base],r[C.country],r[C.org],r[C.link]].join(' ').toLowerCase();if(!h.includes(srch)) return false;}
+    return true;
+  });
+  document.getElementById('row-count').textContent=rows.length+' réponse'+(rows.length>1?'s':'')+' affichée'+(rows.length>1?'s':'');
+  if(!rows.length){document.getElementById('table-wrap').innerHTML=`<div class="loading-state"><div style="font-size:26px;margin-bottom:8px">🔍</div><div>Aucune réponse trouvée</div></div>`;return;}
+  document.getElementById('table-wrap').innerHTML=`
+    <table class="data-table"><thead><tr>
+      <th>#</th><th>Source</th><th>Date</th><th>Loueur</th><th>Base / Marina</th>
+      <th>Service?</th><th>Organisation</th><th>Lien</th><th>Délai</th><th>Pays</th>
+    </tr></thead><tbody>${rows.map((r,i)=>{
+      const yes=isYes(r,r._lang);
+      const date=(r[C.date]||'').split(' ')[0];
+      const cn=normCountry(r[C.country]);
+      const lnk=r[C.link]||'';
+      const lh=lnk.startsWith('http')?`<a href="${lnk}" target="_blank" class="link-cell">${lnk.substring(0,38)}${lnk.length>38?'…':''}</a>`:`<span style="font-size:11px;color:var(--text3)">${lnk||'—'}</span>`;
+      return `<tr style="background:${i%2===0?'#fff':'#f9fafb'}">
+        <td style="text-align:center;color:var(--text3);font-size:11px">${i+1}</td>
+        <td style="text-align:center"><span class="pill ${r._lang==='fr'?'pill-fr':'pill-en'}">${r._lang.toUpperCase()}</span></td>
+        <td style="font-size:11px;color:var(--text3);white-space:nowrap">${date}</td>
+        <td><strong style="font-size:12px">${r[C.company]||'—'}</strong></td>
+        <td style="font-size:12px">${r[C.base]||'—'}</td>
+        <td style="text-align:center"><span class="pill ${yes?'pill-yes':'pill-no'}">${yes?'OUI':'NON'}</span></td>
+        <td style="font-size:11px;color:var(--text2);max-width:160px">${r[C.org]||'—'}</td>
+        <td style="max-width:150px">${lh}</td>
+        <td style="font-size:11px;white-space:nowrap">${r[C.deadline]||'—'}</td>
+        <td><span class="pill ${ccClass(cn)}">${cn}</span></td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+// ══════════════════════════════════
+// RECHERCHE BASE
+// ══════════════════════════════════
+function searchBase(q){
+  const res=document.getElementById('base-result');
+  if(!q||q.length<2){res.style.display='none';return;}
+  const ql=q.toLowerCase();
+  const matches=KNOWN_BASES.filter(b=>
+    b.name.toLowerCase().includes(ql)||
+    b.country.toLowerCase().includes(ql)||
+    (b.partner||'').toLowerCase().includes(ql)
+  );
+  res.style.display='block';
+  if(!matches.length){
+    res.innerHTML=`<div class="no-result">Aucune base trouvée pour "<strong>${q}</strong>"<br><span style="font-size:12px;color:var(--text3)">Cette base n'est pas encore dans notre base de données — contacter le loueur directement.</span></div>`;
+    return;
+  }
+  res.innerHTML=matches.map(b=>{
+    // Find partner details
+    const partnerKey=Object.keys(PARTNERS).find(k=>b.partner&&b.partner.toLowerCase().includes(k.toLowerCase()));
+    const p=partnerKey?PARTNERS[partnerKey]:null;
+    const mailTpl=p?generateMailTemplate(b,p):'';
+    return `<div class="base-result-card" style="margin-bottom:10px">
+      <div class="base-result-hd">
+        <h3>${b.name}</h3>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="pill ${ccClass(b.country)}">${b.country}</span>
+          ${statusPill(b.status)}
+        </div>
+      </div>
+      <div class="base-solution">
+        <div class="base-solution-label">Partenaire Filovent</div>
+        <div class="base-solution-content"><strong>${b.partner||'Aucun'}</strong></div>
+      </div>
+      ${b.status==='ok'&&p?`
+      <div class="base-solution">
+        <div class="base-solution-label">Process client</div>
+        <div class="base-solution-content" style="font-size:12px">${p.process.replace(/\n/g,'<br>')}</div>
+      </div>
+      <div class="base-solution">
+        <div class="base-solution-label">Lien à envoyer</div>
+        <div class="base-solution-content">
+          <a href="${p.link}" target="_blank" style="color:var(--blue);font-weight:500">${p.link}</a>
+        </div>
+      </div>
+      <div class="base-solution">
+        <div class="base-solution-label">Délai de commande</div>
+        <div class="base-solution-content">${b.deadline}</div>
+      </div>`:''}
+      ${b.status!=='ok'?`
+      <div class="base-solution" style="background:#fef3c7">
+        <div class="base-solution-label" style="color:#92400e">⚠️ Pas de partenaire actif</div>
+        <div class="base-solution-content" style="font-size:12px;color:#92400e">
+          ${b.status==='partial'?'Solution partielle disponible via le loueur — pas encore contractualisée Filovent.':'Aucune solution identifiée. Contacter le loueur pour connaître ses options.'}
+        </div>
+      </div>`:''}
+      ${mailTpl?`
+      <div class="base-solution">
+        <div class="base-solution-label">Email à envoyer au client</div>
+        <div class="base-mail-block">
+          <pre id="mail-${b.name.replace(/\s/g,'_')}">${mailTpl}</pre>
+          <button class="copy-btn" onclick="copyMail('mail-${b.name.replace(/\s/g,'_')}')">📋 Copier</button>
+        </div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function generateMailTemplate(base,partner){
+  if(partner.link==='spar.diamant2@orange.fr') return `Bonjour,\n\nVeuillez trouver ci-joint le fichier Excel d'avitaillement à compléter pour votre départ depuis ${base.name}.\n\nUne fois rempli, merci de le renvoyer directement à notre partenaire sur place :\nCédric Marras — spar.diamant2@orange.fr\n\nBelle croisière !`;
+  if(partner.link.includes('appromarineguadeloupe')){
+    return `Bonjour,\n\nPour votre avitaillement en Guadeloupe (${base.name}), veuillez compléter le fichier Excel joint et l'envoyer à notre partenaire Appromarine :\n\nCarolina Mezence\nappromarine@orange.fr\n+33 6 95 68 35 57\n\nLivraison et rangement à bord avant votre embarquement. Minimum de commande requis.\n\nBelle croisière !`;
+  }
+  return `Bonjour,\n\nPour votre avitaillement au départ de ${base.name} (${base.country}), vous pouvez commander directement en ligne via notre partenaire :\n\n👉 ${partner.link}\n\nLors de votre commande, merci d'indiquer :\n• Votre heure d'embarquement\n• Le nom exact de votre bateau (pas le modèle)\n• Le nom de votre loueur sur place\n\nDélai de commande : ${base.deadline} avant l'embarquement.\n\nBonne croisière !`;
+}
+
+function copyMail(id){
+  const el=document.getElementById(id);
+  if(!el) return;
+  navigator.clipboard.writeText(el.textContent).then(()=>{
+    const btn=el.nextElementSibling;
+    btn.textContent='✅ Copié !';
+    setTimeout(()=>btn.textContent='📋 Copier',2000);
+  });
+}
+
+// ══════════════════════════════════
+// TOUTES LES BASES
+// ══════════════════════════════════
+function renderAllBases(){
+  document.getElementById('all-bases-body').innerHTML=KNOWN_BASES.map((b,i)=>`
+    <tr style="background:${i%2===0?'#fff':'#f9fafb'};cursor:pointer" onclick="document.getElementById('base-search').value='${b.name}';searchBase('${b.name}');showPage('base')">
+      <td style="font-size:12px;font-weight:500">${b.name}</td>
+      <td><span class="pill ${ccClass(b.country)}">${b.country}</span></td>
+      <td style="font-size:12px">${b.partner||'—'}</td>
+      <td style="font-size:11px">${b.link&&b.link.startsWith('http')?`<a href="${b.link}" target="_blank" class="link-cell">${b.link.substring(0,35)}…</a>`:b.link||'—'}</td>
+      <td style="font-size:11px;white-space:nowrap">${b.deadline}</td>
+      <td>${statusPill(b.status)}</td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════
+// TODO
+// ══════════════════════════════════
+function renderTodo(){
+  function todoItem(t){
+    const done=todoState[t.id];
+    return `<div class="todo-item">
+      <div class="todo-check ${done?'done':''}" onclick="toggleTodo('${t.id}',this)"></div>
+      <div class="todo-body">
+        <div class="todo-title ${done?'done':''}">${t.title}</div>
+        <div class="todo-sub">${t.sub}</div>
+        ${t.contact&&t.contact!=='—'?`<div style="font-size:10px;color:var(--blue);margin-top:3px">✉️ ${t.contact}</div>`:''}
+      </div>
+    </div>`;
+  }
+  document.getElementById('todo-p1').innerHTML=TODO_P1.map(todoItem).join('');
+  document.getElementById('todo-p2').innerHTML=TODO_P2.map(todoItem).join('');
+  document.getElementById('todo-p3').innerHTML=TODO_P3.map(todoItem).join('');
+  document.getElementById('todo-zones').innerHTML=TODO_ZONES.map(z=>`
+    <div class="todo-item">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:4px"></div>
+      <div class="todo-body">
+        <div class="todo-title">${z.zone}</div>
+        <div class="todo-sub">${z.note}</div>
+      </div>
+    </div>`).join('');
+  const all=TODO_P1.concat(TODO_P2,TODO_P3);
+  const done=all.filter(t=>todoState[t.id]).length;
+  document.getElementById('todo-progress').textContent=`${done}/${all.length} tâches complétées`;
+}
+
+function toggleTodo(id,el){
+  todoState[id]=!todoState[id];
+  renderTodo();
+}
+
+// ══════════════════════════════════
+// STATS
+// ══════════════════════════════════
+function buildStats(){
+  const all=[...rowsEN,...rowsFR];
+  if(!all.length) return;
+  const byCt={};
+  all.forEach(r=>{
+    const c=normCountry(r[C.country])||'Non renseigné';
+    if(!byCt[c]) byCt[c]={yes:0,no:0,en:0,fr:0};
+    isYes(r,r._lang)?byCt[c].yes++:byCt[c].no++;
+    r._lang==='fr'?byCt[c].fr++:byCt[c].en++;
+  });
+  const ctList=Object.entries(byCt).sort((a,b)=>(b[1].yes+b[1].no)-(a[1].yes+a[1].no));
+  const maxCt=Math.max(...ctList.map(([,v])=>v.yes+v.no));
+  document.getElementById('chart-ct').innerHTML=ctList.map(([c,v])=>{
+    const tot=v.yes+v.no;const pct=Math.round(tot/maxCt*100);
+    return `<div class="bar-row"><div class="bar-label"><span class="pill ${ccClass(c)}">${c}</span><strong>${tot}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(--blue)"></div></div></div>`;
+  }).join('');
+  document.getElementById('chart-yn').innerHTML=ctList.slice(0,8).map(([c,v])=>{
+    const tot=v.yes+v.no;const p=Math.round(v.yes/tot*100);
+    return `<div class="bar-row"><div class="bar-label"><span class="pill ${ccClass(c)}">${c}</span><span style="font-size:11px;color:var(--text3)">${v.yes} OUI · ${v.no} NON</span></div><div class="bar-track" style="background:#fde8e8"><div class="bar-fill" style="width:${p}%;background:var(--teal)"></div></div></div>`;
+  }).join('');
+  document.getElementById('chart-lang').innerHTML=ctList.slice(0,8).map(([c,v])=>{
+    const tot=v.en+v.fr;const p=tot?Math.round(v.en/tot*100):0;
+    return `<div class="bar-row"><div class="bar-label"><span class="pill ${ccClass(c)}">${c}</span><span style="font-size:11px;color:var(--text3)">${v.en} EN · ${v.fr} FR</span></div><div class="bar-track" style="display:flex"><div style="height:7px;width:${p}%;background:#0369a1;border-radius:4px 0 0 4px"></div><div style="height:7px;width:${100-p}%;background:#7c3aed;border-radius:0 4px 4px 0"></div></div></div>`;
+  }).join('');
+  const orgC={};
+  all.forEach(r=>{const o=(r[C.org]||'Non précisé').trim().substring(0,55);if(o&&o.length>3)orgC[o]=(orgC[o]||0)+1;});
+  const orgList=Object.entries(orgC).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxOrg=orgList[0]?.[1]||1;
+  document.getElementById('chart-org').innerHTML=orgList.map(([o,n])=>{const p=Math.round(n/maxOrg*100);return `<div class="bar-row"><div class="bar-label"><span style="font-size:11px;color:var(--text2)">${o}</span><strong>${n}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${p}%;background:var(--amber)"></div></div></div>`;}).join('');
+  document.getElementById('stats-loading').style.display='none';
+  document.getElementById('stats-content').style.display='block';
+}
+
+// ══════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  ['reponses','base','todo','stats'].forEach((p,i)=>{if(p===id)document.querySelectorAll('.nav-tab')[i].classList.add('active');});
+  if(id==='base') renderAllBases();
+}
+function setSource(s,btn){activeSource=s;activeCountry='all';document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');buildCountryFilters();applyFilters();}
+function setSvc(s,btn){activeSvc=s;document.querySelectorAll('.filter-bar .fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');applyFilters();}
+function setCtry(c,btn){activeCountry=activeCountry===c?'all':c;document.querySelectorAll('#country-btns .fbtn').forEach(b=>b.classList.remove('active'));if(activeCountry!=='all')btn.classList.add('active');applyFilters();}
+
+// Init
+renderTodo();
+renderAllBases();
+loadAll();
+setInterval(()=>loadAll(),5*60*1000);
+</script>
+</body>
+</html>
